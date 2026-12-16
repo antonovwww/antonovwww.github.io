@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Escape from Tarkov — Торговцы: Физмат</title>
+  <style>
+    :root {
+      --bg-dark: #0c0d0c;
+      --bg-panel: rgba(18, 20, 19, 0.94);
+      --bg-panel-light: rgba(34, 37, 35, 0.9);
+      --bg-row: rgba(42, 44, 42, 0.85);
+      --border-dim: #2f3330;
+      --border-bright: #5e635e;
+      --eft-tan: #9a8866;
+      --eft-tan-light: #c7b28a;
+      --eft-tan-dark: #4f4635;
+      --eft-orange: #d4822a;
+      --eft-green: #5c8a3c;
+      --eft-text: #d6d4ce;
+      --eft-text-muted: #8a8880;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 50% 20%, rgba(45, 52, 46, 0.35) 0%, rgba(10, 11, 10, 0.96) 80%),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 2px,
+          transparent 2px,
+          transparent 6px
+        );
+      color: var(--eft-text);
+      font-family: 'Segoe UI', 'Roboto Condensed', Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(180deg, rgba(28, 30, 28, 0.98) 0%, rgba(16, 17, 16, 0.98) 100%);
+      border-bottom: 1px solid var(--border-dim);
+      padding: 6px 14px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-tab {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--eft-text-muted);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid transparent;
+      cursor: not-allowed;
+    }
+
+    .nav-tab.active {
+      color: #111;
+      background: var(--eft-tan-light);
+      border-color: #e2cfa8;
+      cursor: default;
+    }
+
+    .nav-right-spacer {
+      min-width: 120px;
+      height: 28px;
+    }
+
+    .traders-strip-wrapper {
+      background: rgba(14, 15, 14, 0.96);
+      border-bottom: 1px solid var(--border-dim);
+      padding: 10px 14px;
+      overflow-x: auto;
+    }
+
+    .traders-strip {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      min-width: max-content;
+    }
+
+    .trader-card {
+      width: 96px;
+      background: #171918;
+      border: 1px solid #2e322f;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .trader-card.locked {
+      opacity: 0.56;
+      filter: grayscale(0.35);
+      cursor: not-allowed;
+    }
+
+    .trader-card.selectable {
+      cursor: pointer;
+      border-color: var(--eft-tan);
+      box-shadow: 0 0 14px rgba(199, 178, 138, 0.28);
+      animation: pulseGlow 2.2s infinite ease-in-out;
+    }
+
+    .trader-card.selectable:hover {
+      transform: translateY(-2px);
+      border-color: #ebd7b0;
+      box-shadow: 0 0 20px rgba(212, 130, 42, 0.45);
+    }
+
+    .trader-card.selected {
+      animation: none;
+      border: 1px solid #e6d3ad;
+      background: #23211b;
+      box-shadow: 0 0 16px rgba(199, 178, 138, 0.35);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 10px rgba(199, 178, 138, 0.25); }
+      50% { box-shadow: 0 0 22px rgba(212, 130, 42, 0.65); }
+    }
+
+    .trader-avatar-box {
+      width: 100%;
+      height: 86px;
+      position: relative;
+      overflow: hidden;
+      background: #101110;
+      border-bottom: 1px solid #2c2f2d;
+    }
+
+    .trader-avatar-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    .trader-badge-top {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      background: rgba(12, 13, 12, 0.82);
+      border: 1px solid #484c49;
+      color: var(--eft-tan-light);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 4px;
+      letter-spacing: 0.04em;
+    }
+
+    .trader-crown {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      background: rgba(15, 16, 15, 0.88);
+      border: 1px solid var(--eft-tan);
+      color: #e6c678;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+    }
+
+    .trader-name {
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      padding: 4px 3px 2px;
+      color: var(--eft-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .trader-card.selected .trader-name,
+    .trader-card.selectable .trader-name {
+      color: #f3e5c8;
+    }
+
+    .trader-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2px 4px 5px;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 10px;
+      color: var(--eft-text-muted);
+      line-height: 1.25;
+    }
+
+    .trader-meta .rep {
+      color: #9dc284;
+    }
+
+    .lock-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 9, 8, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: #8a8880;
+    }
+
+    .empty-workspace-spacer {
+      flex: 1;
+    }
+
+    .quest-workspace {
+      display: none;
+      flex: 1;
+      max-width: 1220px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px;
+      gap: 14px;
+    }
+
+    .quest-workspace.visible {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+    }
+
+    @media (max-width: 840px) {
+      .quest-workspace.visible {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .left-column {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .trader-info-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      padding: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .trader-info-portrait {
+      width: 72px;
+      height: 72px;
+      border: 1px solid var(--eft-tan);
+      flex-shrink: 0;
+      overflow: hidden;
+      background: #111;
+    }
+
+    .trader-info-portrait img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+
+    .trader-info-stats {
+      flex: 1;
+      font-size: 13px;
+    }
+
+    .trader-info-stats h2 {
+      font-size: 18px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--eft-tan-light);
+      margin-bottom: 4px;
+    }
+
+    .stat-line {
+      display: flex;
+      justify-content: space-between;
+      color: var(--eft-text-muted);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .stat-line span:last-child {
+      color: var(--eft-text);
+      font-family: Consolas, 'Courier New', monospace;
+    }
+
+    .action-main-btn {
+      width: 100%;
+      padding: 13px 16px;
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border: 1px solid #d9c59e;
+      background: linear-gradient(180deg, #b39e74 0%, #7d6b49 100%);
+      color: #12110e;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .action-main-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .action-main-btn.in-progress {
+      background: rgba(45, 48, 45, 0.9);
+      border-color: #5b615c;
+      color: var(--eft-text-muted);
+    }
+
+    .action-main-btn.ready-complete {
+      background: linear-gradient(180deg, #6fa34b 0%, #486e2e 100%);
+      border-color: #a4d97e;
+      color: #fff;
+    }
+
+    .action-main-btn.completed {
+      background: rgba(34, 54, 26, 0.9);
+      border-color: #5c8a3c;
+      color: #9fd47b;
+      cursor: default;
+    }
+
+    .quest-list-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .quest-group-header {
+      background: #232624;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--eft-text-muted);
+      border-bottom: 1px solid var(--border-dim);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .quest-item-row {
+      padding: 12px 14px;
+      background: linear-gradient(90deg, rgba(154, 136, 102, 0.25) 0%, rgba(42, 44, 42, 0.6) 100%);
+      border-left: 3px solid var(--eft-tan-light);
+      border-bottom: 1px solid var(--border-dim);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .quest-item-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #f4ead5;
+    }
+
+    .quest-status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 2px;
+      background: rgba(212, 130, 42, 0.2);
+      border: 1px solid var(--eft-orange);
+      color: #f0a854;
+    }
+
+    .quest-status-pill.active {
+      background: rgba(92, 138, 60, 0.25);
+      border-color: #7ab354;
+      color: #a8e082;
+    }
+
+    .quest-status-pill.done {
+      background: rgba(92, 138, 60, 0.45);
+      border-color: #9fd47b;
+      color: #ffffff;
+    }
+
+    .right-column {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .quest-detail-header {
+      background: #1b1d1c;
+      border-bottom: 1px solid var(--border-dim);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .quest-detail-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #f2e8d5;
+    }
+
+    .quest-detail-loc {
+      font-size: 13px;
+      color: var(--eft-text-muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .quest-briefing-grid {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 14px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-dim);
+      background: rgba(14, 15, 14, 0.65);
+    }
+
+    @media (max-width: 600px) {
+      .quest-briefing-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .cam-preview {
+      position: relative;
+      border: 1px solid #383c39;
+      background: #0a0b0a;
+      min-height: 155px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 8px;
+      overflow: hidden;
+    }
+
+    .cam-preview::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.03) 0px,
+          rgba(255, 255, 255, 0.03) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+      pointer-events: none;
+    }
+
+    .cam-top {
+      display: flex;
+      justify-content: space-between;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 11px;
+      color: #8c918d;
+      z-index: 1;
+    }
+
+    .rec-dot {
+      color: #c94a4a;
+      animation: blink 1.2s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.2; }
+    }
+
+    .cam-center-icon {
+      margin: auto;
+      text-align: center;
+      z-index: 1;
+    }
+
+    .case-wireframe {
+      width: 112px;
+      height: 76px;
+      border: 2px solid var(--eft-tan);
+      border-radius: 4px;
+      margin: 0 auto 6px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(154, 136, 102, 0.08);
+      box-shadow: inset 0 0 12px rgba(154, 136, 102, 0.2);
+    }
+
+    .case-wireframe::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      width: 36px;
+      height: 6px;
+      border: 2px solid var(--eft-tan);
+      border-bottom: none;
+    }
+
+    .case-label {
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 9px;
+      letter-spacing: 0.06em;
+      color: var(--eft-tan-light);
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .cam-bottom {
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 10px;
+      color: #6c706d;
+      display: flex;
+      justify-content: space-between;
+      z-index: 1;
+    }
+
+    .quest-dialogue {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: #dedcd6;
+      white-space: pre-line;
+    }
+
+    .quest-section {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-dim);
+    }
+
+    .quest-section:last-child {
+      border-bottom: none;
+    }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--eft-text-muted);
+      margin-bottom: 8px;
+      letter-spacing: 0.03em;
+    }
+
+    .objectives-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .objective-row {
+      background: var(--bg-row);
+      border: 1px solid #3f4340;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .objective-row.clickable {
+      cursor: pointer;
+    }
+
+    .objective-row.clickable:hover {
+      background: rgba(58, 61, 58, 0.92);
+      border-color: var(--eft-tan);
+    }
+
+    .objective-row.checked {
+      background: rgba(44, 66, 33, 0.75);
+      border-color: #689c44;
+    }
+
+    .objective-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14.5px;
+      font-weight: 500;
+    }
+
+    .obj-checkbox {
+      width: 18px;
+      height: 18px;
+      border: 1px solid #757975;
+      background: #141615;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: #a8e082;
+      flex-shrink: 0;
+    }
+
+    .objective-row.checked .obj-checkbox {
+      border-color: #8cc963;
+      background: #28401b;
+    }
+
+    .obj-hint {
+      font-size: 11px;
+      color: var(--eft-text-muted);
+      font-family: Consolas, 'Courier New', monospace;
+    }
+
+    .cards-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .eft-item-card {
+      background: #191b1a;
+      border: 1px solid #3b3f3c;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 185px;
+    }
+
+    .eft-item-card.key-card {
+      border-color: var(--eft-tan-dark);
+      background: linear-gradient(135deg, rgba(46, 42, 33, 0.85) 0%, rgba(22, 24, 23, 0.95) 100%);
+    }
+
+    .item-icon-box {
+      width: 42px;
+      height: 42px;
+      background: #101110;
+      border: 1px solid #484c49;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--eft-tan-light);
+      flex-shrink: 0;
+      font-family: Consolas, 'Courier New', monospace;
+    }
+
+    .item-details {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .item-title {
+      font-size: 12px;
+      color: var(--eft-text-muted);
+    }
+
+    .item-value {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f0ece1;
+    }
+
+    .item-value.positive {
+      color: #9ad177;
+    }
+
+    .bottom-bar {
+      margin-top: auto;
+      background: #0e0f0e;
+      border-top: 1px solid var(--border-dim);
+      padding: 6px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 11px;
+      color: #6b6e6c;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .eft-modal {
+      background: #161817;
+      border: 1px solid var(--eft-tan);
+      max-width: 440px;
+      width: 100%;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.9);
+    }
+
+    .eft-modal-header {
+      background: #222422;
+      padding: 10px 14px;
+      border-bottom: 1px solid #383b39;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--eft-tan-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .eft-modal-body {
+      padding: 16px 14px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--eft-text);
+    }
+
+    .eft-modal-footer {
+      padding: 10px 14px;
+      border-top: 1px solid #2b2e2c;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .modal-ok-btn {
+      background: var(--eft-tan);
+      color: #111;
+      border: 1px solid #e0cda7;
+      padding: 7px 22px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-nav">
+    <div class="nav-tabs">
+      <div class="nav-tab">ТОРГОВЛЯ</div>
+      <div class="nav-tab active">ЗАДАНИЯ</div>
+      <div class="nav-tab">УСЛУГИ</div>
+    </div>
+    <div class="nav-right-spacer"></div>
+  </header>
+
+  <section class="traders-strip-wrapper">
+    <div class="traders-strip" id="tradersStrip"></div>
+  </section>
+
+  <div class="empty-workspace-spacer" id="emptySpacer"></div>
+
+  <main class="quest-workspace" id="questWorkspace">
+    <aside class="left-column">
+      <div class="trader-info-card">
+        <div class="trader-info-portrait">
+          <img id="fizmatSideImg" alt="Физмат" />
+        </div>
+        <div class="trader-info-stats">
+          <h2>Физмат</h2>
+          <div class="stat-line"><span>Уровень лояльности:</span><span>III (3)</span></div>
+          <div class="stat-line"><span>Репутация:</span><span id="repValue">5.45</span></div>
+          <div class="stat-line"><span>Специализация:</span><span>СПбПУ / Спецгруз</span></div>
+        </div>
+      </div>
+
+      <button class="action-main-btn" id="mainQuestBtn" onclick="handleQuestAction()">ПРИНЯТЬ</button>
+
+      <div class="quest-list-panel">
+        <div class="quest-group-header">
+          <span>УРОВЕНЬ ЛОЯЛЬНОСТИ 3</span>
+          <span>1 / 1</span>
+        </div>
+        <div class="quest-item-row">
+          <div class="quest-item-title">
+            <span>&#128269;</span>
+            <span>Что в кейсе?</span>
+          </div>
+          <span class="quest-status-pill" id="questStatusPill">новое</span>
+        </div>
+      </div>
+    </aside>
+
+    <section class="right-column">
+      <div class="quest-detail-header">
+        <div class="quest-detail-name">
+          <span>&#128269;</span>
+          <span>Что в кейсе?</span>
+        </div>
+        <div class="quest-detail-loc">
+          <span>Лаборатория / Убежище</span>
+          <span class="quest-status-pill" id="questHeaderPill">доступно</span>
+        </div>
+      </div>
+
+      <div class="quest-briefing-grid">
+        <div class="cam-preview">
+          <div class="cam-top">
+            <span>CAM_LAB_04</span>
+            <span class="rec-dot">&#9679; REC</span>
+          </div>
+          <div class="cam-center-icon">
+            <div class="case-wireframe">
+              <div class="case-label">TERRAGROUP<br />ROSATOM</div>
+            </div>
+          </div>
+          <div class="cam-bottom">
+            <span>LOCK: DUAL</span>
+            <span>31.12.2026</span>
+          </div>
+        </div>
+
+        <div class="quest-dialogue">Ну здравствуй, студент. Что, не замучили ещё на сессии? Раз так, есть для тебя одно дельце: мне тут недавно про один многообещающий кейс рассказали, но между экзаменами по теормеху и матанализу нет времени разобраться с этим. Надо чтоб ты его вскрыл и разобрался с содержимым: там, говорят, много хорошего корпораты упрятали. Кстати что у тебя на носу тут, а? Ах да, новый год! Поэтому ключики от кейса-то я для тебя уже достал - будет твоим новогодним подарком, чтоб ты не бегал за ними по Таможням и Резервам неделю - некогда мне. Короче кейс получишь позже, а пока хорошенько настройся на его изучение.</div>
+      </div>
+
+      <div class="quest-section">
+        <div class="section-label">Цель(-и)</div>
+        <div class="objectives-list">
+          <div class="objective-row" id="obj1" onclick="toggleObjective(1)">
+            <div class="objective-left">
+              <div class="obj-checkbox" id="chk1"></div>
+              <span>Получить от Физмата кейс</span>
+            </div>
+            <span class="obj-hint" id="hint1">примите квест</span>
+          </div>
+
+          <div class="objective-row" id="obj2" onclick="toggleObjective(2)">
+            <div class="objective-left">
+              <div class="obj-checkbox" id="chk2"></div>
+              <span>Изучить кейс и передать Физмату информацию</span>
+            </div>
+            <span class="obj-hint" id="hint2">примите квест</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="quest-section">
+        <div class="section-label">Стартовое снаряжение</div>
+        <div class="cards-grid">
+          <div class="eft-item-card key-card">
+            <div class="item-icon-box">KEY</div>
+            <div class="item-details">
+              <span class="item-title">Спецключ (Лаборатория)</span>
+              <span class="item-value">Ключ от защищенного кейса «TERRAGROUP-ROSATOM» — 1 шт.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="quest-section">
+        <div class="section-label">Награды</div>
+        <div class="cards-grid">
+          <div class="eft-item-card">
+            <div class="item-icon-box">EXP</div>
+            <div class="item-details">
+              <span class="item-title">Опыт</span>
+              <span class="item-value">+2 027</span>
+            </div>
+          </div>
+
+          <div class="eft-item-card">
+            <div class="item-icon-box">REP</div>
+            <div class="item-details">
+              <span class="item-title">Репутация: Физмат</span>
+              <span class="item-value positive">+0,75</span>
+            </div>
+          </div>
+
+          <div class="eft-item-card">
+            <div class="item-icon-box">&#8381;</div>
+            <div class="item-details">
+              <span class="item-title">Рубли</span>
+              <span class="item-value">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bottom-bar">
+    <span>0.16.1.3.35221 // PvE ZONE // ST. PETERSBURG</span>
+    <span>TERRAGROUP-ROSATOM SECURE TERMINAL</span>
+  </footer>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="eft-modal">
+      <div class="eft-modal-header">
+        <span id="modalTitle">УВЕДОМЛЕНИЕ</span>
+        <span>EFT</span>
+      </div>
+      <div class="eft-modal-body" id="modalBody"></div>
+      <div class="eft-modal-footer">
+        <button class="modal-ok-btn" onclick="closeModal()">ОК</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const IMG_FOLDER = 'images/';
+
+    const traders = [
+      { id: 'prapor',      name: 'Прапор',      lvl: 'IV',  rep: '1.05', timer: '02:47:21', locked: true,  file: 'prapor.png' },
+      { id: 'therapist',   name: 'Терапевт',    lvl: 'IV',  rep: '1.32', timer: '01:50:25', locked: true,  file: 'therapist.png' },
+      { id: 'fence',       name: 'Скупщик',     lvl: 'I',   rep: '6.05', timer: '00:15:50', locked: true,  file: 'fence.png' },
+      { id: 'skier',       name: 'Лыжник',      lvl: 'IV',  rep: '1.50', timer: '03:20:32', locked: true,  file: 'skier.png' },
+      { id: 'peacekeeper', name: 'Миротворец',  lvl: 'IV',  rep: '1.37', timer: '02:37:37', locked: true,  file: 'peacekeeper.png' },
+      { id: 'mechanic',    name: 'Механик',     lvl: 'IV',  rep: '1.11', timer: '01:14:55', locked: true,  file: 'mechanic.png' },
+      { id: 'ragman',      name: 'Барахольщик', lvl: 'IV',  rep: '1.75', timer: '02:26:55', locked: true,  file: 'ragman.png' },
+      { id: 'jaeger',      name: 'Егерь',       lvl: 'IV',  rep: '1.01', timer: '00:52:00', locked: true,  file: 'jaeger.png' },
+      { id: 'fizmat',      name: 'Физмат',      lvl: 'III', rep: '5.45', timer: '01:20:27', locked: false, file: 'fizmat.png' },
+      { id: 'ref',         name: 'Реф',         lvl: '—',   rep: '0.00', timer: 'ЗАКРЫТО',  locked: true,  sealed: true, file: 'ref.png' }
+    ];
+
+    function getFallbackAvatar(label) {
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="90" viewBox="0 0 100 90">' +
+        '<rect width="100" height="90" fill="#181b19"/>' +
+        '<rect x="4" y="4" width="92" height="82" fill="none" stroke="#3c403d" stroke-width="1"/>' +
+        '<text x="50" y="48" fill="#8a8880" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">' + label + '</text>' +
+        '</svg>'
+      );
+    }
+
+    let state = {
+      selected: false,
+      questStatus: 'available',
+      obj1: false,
+      obj2: false
+    };
+
+    function renderTraders() {
+      const strip = document.getElementById('tradersStrip');
+      strip.innerHTML = '';
+
+      traders.forEach(function(t) {
+        const card = document.createElement('div');
+        card.className = 'trader-card ' + (t.locked ? 'locked' : (state.selected ? 'selected' : 'selectable'));
+        if (!t.locked) {
+          card.onclick = function() { selectFizmat(); };
+        }
+
+        const crownHtml = !t.sealed ? '<div class="trader-crown">&#9819;</div>' : '';
+        const lockHtml = t.sealed ? '<div class="lock-overlay">&#128274;</div>' : '';
+        const imgPath = IMG_FOLDER + t.file;
+        const fallback = getFallbackAvatar(t.file);
+
+        card.innerHTML =
+          '<div class="trader-avatar-box">' +
+            '<img src="' + imgPath + '" alt="' + t.name + '" onerror="this.onerror=null;this.src=\'' + fallback + '\'" />' +
+            '<div class="trader-badge-top">' + t.lvl + '</div>' +
+            crownHtml +
+            lockHtml +
+          '</div>' +
+          '<div class="trader-name">' + t.name + '</div>' +
+          '<div class="trader-meta">' +
+            '<span class="rep">' + (t.sealed ? '—' : t.rep) + '</span>' +
+            '<span>' + t.timer + '</span>' +
+          '</div>';
+
+        strip.appendChild(card);
+      });
+    }
+
+    function selectFizmat() {
+      state.selected = true;
+      renderTraders();
+      document.getElementById('emptySpacer').style.display = 'none';
+      document.getElementById('questWorkspace').classList.add('visible');
+    }
+
+    function handleQuestAction() {
+      if (state.questStatus === 'available') {
+        state.questStatus = 'active';
+        updateQuestUI();
+        openModal(
+          'ЗАДАНИЕ ПРИНЯТО: «Что в кейсе?»',
+          'Вы получили стартовое снаряжение:<br /><strong>• Ключ от защищенного кейса «TERRAGROUP-ROSATOM» (1 шт.)</strong><br /><br />Отмечайте выполненные цели в списке по мере получения и изучения кейса.'
+        );
+      } else if (state.questStatus === 'active' && state.obj1 && state.obj2) {
+        state.questStatus = 'completed';
+        document.getElementById('repValue').textContent = '6.20';
+        updateQuestUI();
+        openModal(
+          'ЗАДАНИЕ ВЫПОЛНЕНО!',
+          'Отличная работа, оперативник! Физмат доволен результатами.<br /><br /><strong>Полученные награды:</strong><br />• Опыт: +2 027 EXP<br />• Репутация Физмата: +0,75 (теперь 6.20)<br />• Рубли: 0 ₽<br /><br />С Новым 2027 годом!'
+        );
+      }
+    }
+
+    function toggleObjective(num) {
+      if (state.questStatus !== 'active') return;
+      if (num === 1) state.obj1 = !state.obj1;
+      if (num === 2) state.obj2 = !state.obj2;
+      updateQuestUI();
+    }
+
+    function updateQuestUI() {
+      const btn = document.getElementById('mainQuestBtn');
+      const pillLeft = document.getElementById('questStatusPill');
+      const pillRight = document.getElementById('questHeaderPill');
+      const obj1El = document.getElementById('obj1');
+      const obj2El = document.getElementById('obj2');
+      const chk1 = document.getElementById('chk1');
+      const chk2 = document.getElementById('chk2');
+      const hint1 = document.getElementById('hint1');
+      const hint2 = document.getElementById('hint2');
+
+      if (state.questStatus === 'available') {
+        btn.textContent = 'ПРИНЯТЬ';
+        btn.className = 'action-main-btn';
+        pillLeft.textContent = 'новое';
+        pillRight.textContent = 'доступно';
+      } else if (state.questStatus === 'active') {
+        pillLeft.textContent = 'активно';
+        pillLeft.className = 'quest-status-pill active';
+        pillRight.textContent = 'активно!';
+        pillRight.className = 'quest-status-pill active';
+
+        obj1El.classList.add('clickable');
+        obj2El.classList.add('clickable');
+
+        obj1El.classList.toggle('checked', state.obj1);
+        chk1.textContent = state.obj1 ? '✔' : '';
+        hint1.textContent = state.obj1 ? 'выполнено' : 'нажмите, чтобы отметить';
+
+        obj2El.classList.toggle('checked', state.obj2);
+        chk2.textContent = state.obj2 ? '✔' : '';
+        hint2.textContent = state.obj2 ? 'выполнено' : 'нажмите, чтобы отметить';
+
+        if (state.obj1 && state.obj2) {
+          btn.textContent = 'ЗАВЕРШИТЬ';
+          btn.className = 'action-main-btn ready-complete';
+        } else {
+          btn.textContent = 'В ПРОЦЕССЕ';
+          btn.className = 'action-main-btn in-progress';
+        }
+      } else if (state.questStatus === 'completed') {
+        btn.textContent = 'ВЫПОЛНЕНО';
+        btn.className = 'action-main-btn completed';
+        pillLeft.textContent = 'выполнено';
+        pillLeft.className = 'quest-status-pill done';
+        pillRight.textContent = 'завершено';
+        pillRight.className = 'quest-status-pill done';
+        obj1El.classList.remove('clickable');
+        obj2El.classList.remove('clickable');
+        hint1.textContent = 'сдано';
+        hint2.textContent = 'сдано';
+      }
+    }
+
+    function openModal(title, html) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    const sideImg = document.getElementById('fizmatSideImg');
+    sideImg.src = IMG_FOLDER + 'fizmat.png';
+    sideImg.onerror = function() {
+      this.onerror = null;
+      this.src = getFallbackAvatar('fizmat.png');
+    };
+    renderTraders();
+  </script>
+</body>
+</html>
