@@ -989,7 +989,6 @@
           card.onclick = function() { selectFizmat(); };
         }
 
-        const crownHtml = !t.sealed ? '<div class="trader-crown">&#9819;</div>' : '';
         const lockHtml = t.sealed ? '<div class="lock-overlay">&#128274;</div>' : '';
         const imgPath = IMG_FOLDER + t.file;
         const fallback = getFallbackAvatar(t.file);
@@ -998,7 +997,6 @@
           '<div class="trader-avatar-box">' +
             '<img src="' + imgPath + '" alt="' + t.name + '" onerror="this.onerror=null;this.src=\'' + fallback + '\'" />' +
             '<div class="trader-badge-top">' + t.lvl + '</div>' +
-            crownHtml +
             lockHtml +
           '</div>' +
           '<div class="trader-name">' + t.name + '</div>' +
