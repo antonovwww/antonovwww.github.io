@@ -807,9 +807,9 @@
         </div>
         <div class="trader-info-stats">
           <h2>Физмат</h2>
-          <div class="stat-line"><span>Уровень лояльности:</span><span>III (3)</span></div>
+          <div class="stat-line"><span>Уровень лояльности:</span><span>III</span></div>
           <div class="stat-line"><span>Репутация:</span><span id="repValue">5.45</span></div>
-          <div class="stat-line"><span>Специализация:</span><span>СПбПУ / Спецгруз</span></div>
+          <div class="stat-line"><span>Специализация:</span><span>СПбПУ/ФизМех</span></div>
         </div>
       </div>
 
@@ -859,7 +859,7 @@
           </div>
         </div>
 
-        <div class="quest-dialogue">Ну здравствуй, студент. Что, не замучили ещё на сессии? Раз так, есть для тебя одно дельце: мне тут недавно про один многообещающий кейс рассказали, но между экзаменами по теормеху и матанализу нет времени разобраться с этим. Надо чтоб ты его вскрыл и разобрался с содержимым: там, говорят, много хорошего корпораты упрятали. Кстати что у тебя на носу тут, а? Ах да, новый год! Поэтому ключики от кейса-то я для тебя уже достал - будет твоим новогодним подарком, чтоб ты не бегал за ними по Таможням и Резервам неделю - некогда мне. Короче кейс получишь позже, а пока хорошенько настройся на его изучение.</div>
+        <div class="quest-dialogue">Ну здравствуй, студент. Что, не замучили ещё на сессии? Раз так, есть для тебя одно дельце: ко мне тут недавно один многообещающий кейс попал, но между экзаменами по теормеху и матанализу нет времени рпосмотреть его. Надо чтоб ты его вскрыл и разобрался с содержимым: там, говорят, много хорошего корпораты упрятали. Кстати что у тебя на носу тут, а? Ах да, новый год! Поэтому ключики от кейса-то я для тебя уже достал - будет твоим новогодним подарком, чтоб ты не бегал за ними по Таможням и Резервам неделю - некогда мне. Короче кейс получишь позже, нормалды? А пока хорошенько настройся на его изучение.</div>
       </div>
 
       <div class="quest-section">
@@ -929,7 +929,7 @@
 
   <footer class="bottom-bar">
     <span>0.16.1.3.35221 // PvE ZONE // ST. PETERSBURG</span>
-    <span>TERRAGROUP-ROSATOM SECURE TERMINAL</span>
+    <span>S25 ULTRA SECURE TERMINAL</span>
   </footer>
 
   <div class="modal-backdrop" id="modalBackdrop">
@@ -949,14 +949,14 @@
     const IMG_FOLDER = 'images/';
 
     const traders = [
-      { id: 'prapor',      name: 'Прапор',      lvl: 'IV',  rep: '1.05', timer: '02:47:21', locked: true,  file: 'prapor.png' },
-      { id: 'therapist',   name: 'Терапевт',    lvl: 'IV',  rep: '1.32', timer: '01:50:25', locked: true,  file: 'therapist.png' },
+      { id: 'prapor',      name: 'Прапор',      lvl: 'II',  rep: '1.05', timer: '02:47:21', locked: true,  file: 'prapor.png' },
+      { id: 'therapist',   name: 'Терапевт',    lvl: 'II',  rep: '1.32', timer: '01:50:25', locked: true,  file: 'therapist.png' },
       { id: 'fence',       name: 'Скупщик',     lvl: 'I',   rep: '6.05', timer: '00:15:50', locked: true,  file: 'fence.png' },
-      { id: 'skier',       name: 'Лыжник',      lvl: 'IV',  rep: '1.50', timer: '03:20:32', locked: true,  file: 'skier.png' },
-      { id: 'peacekeeper', name: 'Миротворец',  lvl: 'IV',  rep: '1.37', timer: '02:37:37', locked: true,  file: 'peacekeeper.png' },
-      { id: 'mechanic',    name: 'Механик',     lvl: 'IV',  rep: '1.11', timer: '01:14:55', locked: true,  file: 'mechanic.png' },
-      { id: 'ragman',      name: 'Барахольщик', lvl: 'IV',  rep: '1.75', timer: '02:26:55', locked: true,  file: 'ragman.png' },
-      { id: 'jaeger',      name: 'Егерь',       lvl: 'IV',  rep: '1.01', timer: '00:52:00', locked: true,  file: 'jaeger.png' },
+      { id: 'skier',       name: 'Лыжник',      lvl: 'II',  rep: '1.50', timer: '03:20:32', locked: true,  file: 'skier.png' },
+      { id: 'peacekeeper', name: 'Миротворец',  lvl: 'III',  rep: '1.37', timer: '02:37:37', locked: true,  file: 'peacekeeper.png' },
+      { id: 'mechanic',    name: 'Механик',     lvl: 'II',  rep: '1.11', timer: '01:14:55', locked: true,  file: 'mechanic.png' },
+      { id: 'ragman',      name: 'Барахольщик', lvl: 'II',  rep: '1.75', timer: '02:26:55', locked: true,  file: 'ragman.png' },
+      { id: 'jaeger',      name: 'Егерь',       lvl: 'II',  rep: '1.01', timer: '00:52:00', locked: true,  file: 'jaeger.png' },
       { id: 'fizmat',      name: 'Физмат',      lvl: 'III', rep: '5.45', timer: '01:20:27', locked: false, file: 'fizmat.png' },
       { id: 'ref',         name: 'Реф',         lvl: '—',   rep: '0.00', timer: 'ЗАКРЫТО',  locked: true,  sealed: true, file: 'ref.png' }
     ];
